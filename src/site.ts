@@ -30,7 +30,8 @@ export const LINKS = {
  */
 export const INDEXABLE = !['preview', 'development'].includes(process.env.VERCEL_ENV ?? '')
 
-/** Optional GA4 measurement ID; empty means no analytics code at all. */
-export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || ''
+/** Google tag ID; an explicit empty value disables analytics. */
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? 'GTM-PCRM4SSG'
 
-export const absolute =(path = '/') => `${SITE_URL}${path === '/' ? '' : path}`
+/** Absolute URL for a site path. The home page keeps its slash (https://www.browserailab.com/), the form Google reports. */
+export const absolute = (path = '/') => `${SITE_URL}${path === '/' ? '/' : path}`
