@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { SITE_NAME } from '../site'
+import { SITE_NAME, absolute } from '../site'
 
 /**
  * Metadata for one indexable page: self-referencing canonical plus matching
@@ -35,7 +35,7 @@ export function pageMetadata({
     title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords,
-    alternates: { canonical: path },
+    alternates: { canonical: path === '/' ? absolute('/') : path },
     // Only set `images` when given: even an undefined key would hide the segment's opengraph-image file.
     openGraph: { type, url: path, title: full, description, siteName: SITE_NAME, locale: 'en_IN', ...(images && { images }) },
     twitter: { card: 'summary_large_image', title: full, description, ...(images && { images: images.map((i) => i.url) }) },

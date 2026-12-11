@@ -5,12 +5,11 @@ import Script from 'next/script'
 import { GA_ID } from '../site'
 
 /**
- * Optional Google Analytics 4, opt-in only.
+ * Google tag, opt-in only.
  *
- * Without NEXT_PUBLIC_GA_ID nothing renders and no third-party script loads.
- * With it, a consent banner asks first; gtag.js is only requested after the
- * visitor accepts, and declining is remembered. GA4's enhanced measurement
- * records client-side navigations as page views on its own.
+ * The site's Google tag is the default; an empty NEXT_PUBLIC_GA_ID disables it.
+ * A consent banner asks first; the tag is only requested after the visitor
+ * accepts, and declining is remembered. Legacy GA4 measurement IDs still work.
  */
 const KEY = 'lab-analytics-consent'
 type Consent = 'granted' | 'denied' | null
@@ -50,12 +49,16 @@ export function Analytics() {
   if (!GA_ID || !mounted || consent === 'pending') return null
 
   if (consent === 'granted') {
+    const isContainer = GA_ID.startsWith('GTM-')
     return (
       <>
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-        <Script id="ga4" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}',{anonymize_ip:true});`}
+        <Script id="google-tag-init" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${isContainer ? '' : `gtag('config',${JSON.stringify(GA_ID)},{anonymize_ip:true});`}`}
         </Script>
+        <Script
+          src={`https://www.googletagmanager.com/${isContainer ? 'gtm.js' : 'gtag/js'}?id=${encodeURIComponent(GA_ID)}`}
+          strategy="afterInteractive"
+        />
       </>
     )
   }

@@ -5,10 +5,12 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.browserailab.
 const CANONICAL_HOST = new URL(SITE_URL).host
 
 /**
- * Hosts that should 308 to the canonical domain. Off until the custom domain
- * is live (ENABLE_DOMAIN_REDIRECTS=true in Vercel), otherwise the existing
- * *.vercel.app site would redirect visitors to a domain that doesn't resolve yet.
- * Fragments (/#/cutout) survive the redirect; the layout script then maps them.
+ * Hosts that 308 to the canonical domain, so search engines only ever see one
+ * copy of each page (the production *.vercel.app alias otherwise serves the
+ * whole site too). On by default now that www.browserailab.com is live; set
+ * ENABLE_DOMAIN_REDIRECTS=false to turn it off. Preview deployments use other
+ * hostnames and are unaffected. Fragments (/#/cutout) survive the redirect;
+ * the layout script then maps them.
  */
 const LEGACY_HOSTS = (process.env.LEGACY_HOSTS || 'browser-ai-lab.vercel.app,browserailab.com')
   .split(',')
@@ -33,7 +35,7 @@ const config: NextConfig = {
       ...(old === slug ? [] : [{ source: `/tools/${old}`, destination: `/tools/${slug}`, permanent: true }]),
     ])
     const hosts =
-      process.env.ENABLE_DOMAIN_REDIRECTS === 'true'
+      process.env.ENABLE_DOMAIN_REDIRECTS !== 'false'
         ? LEGACY_HOSTS.map((host) => ({
             source: '/:path*',
             has: [{ type: 'host' as const, value: host }],
